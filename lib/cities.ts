@@ -5,12 +5,20 @@ export const CITY_VALUES = ['TRIVANDRUM', 'KOCHI', 'KOZHIKODE'] as const
 
 export type CityValue = (typeof CITY_VALUES)[number]
 
+export interface CityContact {
+  address: string
+  mapUrl?: string
+  phones: string[]
+}
+
 export interface CityInfo {
   value: CityValue
   label: string
   slug: string
   tagline: string
   image: string
+  // Shown in the site footer; a city without it is left out of the footer's list
+  contact?: CityContact
 }
 
 export const CITIES: CityInfo[] = [
@@ -20,6 +28,11 @@ export const CITIES: CityInfo[] = [
     slug: 'trivandrum',
     tagline: 'Where HR Evolve began - the home of Elevate.',
     image: '/s1.jpg',
+    contact: {
+      address: 'Technopark, Trivandrum, Kerala',
+      mapUrl: 'https://maps.app.goo.gl/QSXn2bYVzeQwVpDj9',
+      phones: ['+91 6235355926', '+91 99468 79255'],
+    },
   },
   {
     value: 'KOCHI',
@@ -27,6 +40,8 @@ export const CITIES: CityInfo[] = [
     slug: 'kochi',
     tagline: "People leaders from Kerala's business capital.",
     image: '/s2.jpg',
+    // TODO: add Kochi chapter contact, e.g.
+    // contact: { address: '…, Kochi, Kerala', mapUrl: 'https://maps.app.goo.gl/…', phones: ['+91 …'] },
   },
   {
     value: 'KOZHIKODE',
@@ -34,6 +49,7 @@ export const CITIES: CityInfo[] = [
     slug: 'kozhikode',
     tagline: 'Bringing the HR conversation to Malabar.',
     image: '/s3.jpg',
+    // TODO: add Kozhikode chapter contact (same shape as Trivandrum's)
   },
 ]
 

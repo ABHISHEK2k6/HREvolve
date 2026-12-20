@@ -17,6 +17,9 @@ import type { ProcessedPrograms } from './utils/sheetsApi'
 // trigger an immediate refresh via revalidatePublicPages().
 export const revalidate = 60
 
+const footerLinkClass =
+  '!text-black dark:!text-white hover:!text-gray-700 dark:hover:!text-gray-300 transition-colors duration-300 no-underline'
+
 async function loadHomeData() {
   try {
     const [programs, sponsors] = await Promise.all([getPublishedPrograms(), getCurrentMonthSponsors(null)])
@@ -53,9 +56,20 @@ export default async function Home() {
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold mb-6 sm:mb-8 text-white drop-shadow-2xl leading-[1.05] tracking-tight">
             The future of work
             <br />
-            takes the stage in{' '}
-            <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">
-              Trivandrum
+            takes the stage in
+            {/* All chapter cities up front, so it doesn't read as Trivandrum-only */}
+            <span className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-1 text-4xl sm:text-5xl lg:text-6xl xl:text-7xl">
+              {CITIES.map((city, i) => (
+                <span key={city.value} className="inline-flex items-center gap-x-3 sm:gap-x-5">
+                  {i > 0 && <span aria-hidden="true" className="text-white/50 text-2xl sm:text-4xl">·</span>}
+                  <Link
+                    href={`/chapters/${city.slug}`}
+                    className="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent no-underline transition-opacity hover:opacity-80"
+                  >
+                    {city.label}
+                  </Link>
+                </span>
+              ))}
             </span>
           </h1>
           <p className="text-lg sm:text-xl md:text-2xl mb-10 sm:mb-12 text-white/90 drop-shadow-lg font-medium leading-relaxed max-w-3xl mx-auto px-2">
@@ -238,15 +252,32 @@ export default async function Home() {
             <h3 className="text-base sm:text-lg font-bold mb-4 text-primary">Get in Touch</h3>
             <div className="space-y-2 text-sm">
               <p className="text-secondary break-all">
-                Email: <a href="mailto:info@hrevolve.org" className="!text-black dark:!text-white hover:!text-gray-700 dark:hover:!text-gray-300 transition-colors duration-300 no-underline">info@hrevolve.org</a>
+                Email: <a href="mailto:info@hrevolve.org" className={footerLinkClass}>info@hrevolve.org</a>
               </p>
-              <p className="text-secondary">
-                Phone: <a href="tel:+91 6235355926" className="!text-black dark:!text-white hover:!text-gray-700 dark:hover:!text-gray-300 transition-colors duration-300 no-underline">+91 6235355926</a> / <a href="tel:+91 99468 79255" className="!text-black dark:!text-white hover:!text-gray-700 dark:hover:!text-gray-300 transition-colors duration-300 no-underline">+91 99468 79255</a>
-              </p>
-              <p className="text-secondary mb-4">
-                Address: <a href="https://maps.app.goo.gl/QSXn2bYVzeQwVpDj9" className="!text-black dark:!text-white hover:!text-gray-700 dark:hover:!text-gray-300 transition-colors duration-300 no-underline">
-                  Technopark Trivandrum, Kerala, India</a>
-              </p>
+
+              {/* One block per chapter that has contact details in lib/cities.ts */}
+              {CITIES.filter((c) => c.contact).map(({ value, label, contact }) => (
+                <div key={value} className="pt-2">
+                  <p className="font-semibold text-primary">{label}</p>
+                  <p className="text-secondary">
+                    Phone:{' '}
+                    {contact!.phones.map((phone, i) => (
+                      <span key={phone}>
+                        {i > 0 && ' / '}
+                        <a href={`tel:${phone.replace(/\s/g, '')}`} className={footerLinkClass}>{phone}</a>
+                      </span>
+                    ))}
+                  </p>
+                  <p className="text-secondary">
+                    Address:{' '}
+                    {contact!.mapUrl ? (
+                      <a href={contact!.mapUrl} target="_blank" rel="noopener noreferrer" className={footerLinkClass}>{contact!.address}</a>
+                    ) : (
+                      contact!.address
+                    )}
+                  </p>
+                </div>
+              ))}
 
               {/* Social Media Icons */}
               <div className="flex justify-center sm:justify-start gap-3 mt-4">

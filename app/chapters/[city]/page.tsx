@@ -99,6 +99,17 @@ export default async function ChapterPage({ params }: { params: { city: string }
   const showElevateCard = hostsElevate && ![...upcoming, ...pastElevate].some(isCurrentElevateEvent)
   const otherCities = CITIES.filter((c) => c.value !== city.value)
 
+  // Hero Elevate button: the host city promotes the current edition; other cities link
+  // to their own latest edition (next upcoming, else most recent). A city that hasn't
+  // hosted Elevate yet gets no button.
+  const cityEdition = upcoming.find((e) => e.isFlagship) ?? pastElevate[0]
+  const cityEditionLink = cityEdition && (cityEdition.siteUrl || cityEdition.registrationUrl || cityEdition.linkedinUrl)
+  const elevateButton = hostsElevate
+    ? { href: ELEVATE_CURRENT.url, label: `${ELEVATE_CURRENT.name} is here` }
+    : cityEdition && cityEditionLink
+      ? { href: cityEditionLink, label: `Explore Elevate '${String(cityEdition.date.getUTCFullYear()).slice(2)} ${city.label}` }
+      : null
+
   return (
     <div className="main-page min-h-screen bg-primary">
       <SiteHeader />
@@ -130,14 +141,14 @@ export default async function ChapterPage({ params }: { params: { city: string }
             >
               Meet the team
             </a>
-            {hostsElevate && (
+            {elevateButton && (
               <a
-                href={ELEVATE_CURRENT.url}
+                href={elevateButton.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-full font-semibold text-sm bg-gradient-to-r from-amber-400 to-orange-500 !text-black transition-transform hover:-translate-y-0.5"
               >
-                ✦ {ELEVATE_CURRENT.name} is here →
+                ✦ {elevateButton.label} →
               </a>
             )}
           </div>
